@@ -1,0 +1,349 @@
+/* Payment Page Styles */
+.payment-page {
+  min-height: 100vh;
+  background-color: var(--bg-dark);
+  color: var(--text-color);
+  position: relative;
+}
+
+.payment-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  background-color: var(--bg-dark);
+  min-height: 100vh;
+  position: relative;
+}
+
+.payment-header {
+  position: relative;
+  padding: 1rem 2rem;
+  background-color: var(--bg-dark);
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.back-btn {
+  color: var(--text-color);
+  text-decoration: none;
+  font-size: 1.5rem;
+  margin-right: 1rem;
+  transition: color 0.3s ease;
+}
+
+.back-btn:hover {
+  color: var(--primary-color);
+}
+
+.back-icon {
+  font-size: 1.5rem;
+}
+
+.payment-title {
+  font-size: 2.5rem;
+  font-weight: 300;
+  text-align: center;
+  flex-grow: 1;
+  margin-right: 2rem;
+  letter-spacing: 1px;
+}
+
+.payment-content {
+  display: flex;
+  min-height: calc(100vh - 200px);
+}
+
+.movie-poster-section {
+  flex: 1;
+  max-width: 50%;
+  padding: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(229, 9, 20, 0.1) 0%, rgba(0, 0, 0, 0.8) 100%);
+}
+
+.payment-movie-poster {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.payment-form-section {
+  flex: 1;
+  padding: 2rem;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.9) 0%, rgba(15, 27, 43, 0.8) 100%);
+  backdrop-filter: blur(10px);
+  border-left: 1px solid var(--border-color);
+}
+
+.payment-form {
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--text-color);
+  font-size: 1rem;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 1rem;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  color: var(--text-color);
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.form-group input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  background-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 0 0 2px rgba(229, 9, 20, 0.2);
+}
+
+.form-group select {
+  cursor: pointer;
+}
+
+.form-group select option {
+  background-color: var(--bg-dark);
+  color: var(--text-color);
+}
+
+.amount-section {
+  margin: 2rem 0;
+  padding: 1rem;
+  background-color: rgba(229, 9, 20, 0.1);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--primary-color);
+}
+
+.amount-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.amount-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+}
+
+.amount-row label {
+  font-weight: 600;
+  font-size: 1rem;
+  margin: 0;
+}
+
+.amount-row span {
+  font-size: 1rem;
+}
+
+.discount-row {
+  color: var(--success-color);
+  border-top: 1px solid rgba(76, 175, 80, 0.3);
+  border-bottom: 1px solid rgba(76, 175, 80, 0.3);
+}
+
+.total-row {
+  font-size: 1.2rem;
+  font-weight: bold;
+  border-top: 2px solid var(--primary-color);
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+}
+
+.amount {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: var(--primary-color);
+}
+
+.discount-message {
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.discount-message.success {
+  background-color: rgba(76, 175, 80, 0.1);
+  color: var(--success-color);
+  border: 1px solid var(--success-color);
+}
+
+.discount-message.error {
+  background-color: rgba(244, 67, 54, 0.1);
+  color: var(--danger-color);
+  border: 1px solid var(--danger-color);
+}
+
+.confirm-pay-btn {
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, var(--primary-color) 0%, #c70811 100%);
+  color: white;
+  border: none;
+  border-radius: var(--radius-lg);
+  font-weight: 600;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-md);
+  margin-top: 1rem;
+  margin-bottom: 6rem;
+}
+
+.confirm-pay-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #c70811 0%, var(--primary-color) 100%);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.confirm-pay-btn:disabled {
+  background-color: #555;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.payment-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(135deg, rgba(229, 9, 20, 0.8) 0%, rgba(0, 0, 0, 0.9) 100%);
+  padding: 2rem;
+  text-align: center;
+}
+
+.footer-message {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #ffeb3b;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.payment-error {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background-color: var(--bg-dark);
+  color: var(--text-color);
+}
+
+.payment-error h2 {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  color: var(--primary-color);
+}
+
+.payment-error p {
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+  color: #ccc;
+}
+
+.btn-primary {
+  display: inline-block;
+  padding: 0.8rem 1.5rem;
+  background-color: var(--primary-color);
+  color: white;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  transition: background-color 0.3s ease;
+}
+
+.btn-primary:hover {
+  background-color: #c70811;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .payment-content {
+    flex-direction: column;
+  }
+  
+  .movie-poster-section {
+    max-width: 100%;
+    padding: 1rem;
+    min-height: 200px;
+  }
+  
+  .payment-movie-poster {
+    max-width: 200px;
+  }
+  
+  .payment-form-section {
+    border-left: none;
+    border-top: 1px solid var(--border-color);
+  }
+  
+  .payment-title {
+    font-size: 2rem;
+  }
+  
+  .footer-message {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .payment-header {
+    padding: 1rem;
+  }
+  
+  .payment-title {
+    font-size: 1.5rem;
+  }
+  
+  .payment-form-section {
+    padding: 1rem;
+  }
+  
+  .form-group input,
+  .form-group select {
+    padding: 0.8rem;
+  }
+  
+  .amount-section {
+    text-align: left;
+  }
+  
+  .amount-row {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  
+  .footer-message {
+    font-size: 1rem;
+  }
+}
