@@ -1,0 +1,44 @@
+-- Sample Movies Data
+INSERT INTO movies (title, image, banner, director, description, release_date, platform, genre, rating, stars, duration, movie_year, status, created_at) VALUES
+('Avatar: The Way of Water', '/images/Avatar3.jpeg', '/images/Avatar3.jpeg', 'James Cameron', 'Jake Sully lives with his newfound family formed on the extrasolar moon Pandora. Once a familiar threat returns to finish what was previously started, Jake must work with Neytiri and the army of the Navi race to protect their home.', '2022-12-16', 'IMAX', 'Action', 'PG-13', 4.5, '3h 12min', '2022', 'NOW_PLAYING', CURRENT_TIMESTAMP),
+('Freaky', '/images/Freaky.jpeg', '/images/Freaky.jpeg', 'Christopher Landon', 'A teenage girl switches bodies with a relentless serial killer.', '2020-11-13', 'Standard', 'Horror', 'R', 4.0, '1h 42min', '2020', 'NOW_PLAYING', CURRENT_TIMESTAMP),
+('The Kings Man', '/images/Havoc.jpeg', '/images/Havoc.jpeg', 'Matthew Vaughn', 'In the early years of the 20th century, the Kingsman agency is formed to stand against a cabal plotting a war to wipe out millions.', '2021-12-22', 'Standard', 'Action', 'R', 3.8, '2h 11min', '2021', 'UPCOMING', CURRENT_TIMESTAMP);
+
+-- Sample starring data for Avatar
+INSERT INTO movie_starring (movie_id, name, photo) VALUES
+(1, 'Sam Worthington', '/images/sam-worthington.jpeg'),
+(1, 'Zoe Saldana', '/images/zoe-saldana.jpeg'),
+(1, 'Sigourney Weaver', '/images/sigourney-weaver.jpeg');
+
+-- Sample starring data for Freaky
+INSERT INTO movie_starring (movie_id, name, photo) VALUES
+(2, 'Kathryn Newton', '/images/kathryn-newton.jpeg'),
+(2, 'Vince Vaughn', '/images/vince-vaughn.jpeg');
+
+-- Sample starring data for The Kings Man
+INSERT INTO movie_starring (movie_id, name, photo) VALUES
+(3, 'Ralph Fiennes', '/images/ralph-fiennes.jpeg'),
+(3, 'Gemma Arterton', '/images/gemma-arterton.jpeg');
+
+-- Sample Users  
+INSERT INTO users (first_name, last_name, email, password, contact_no, role, created_at) VALUES
+('John', 'Doe', 'john@example.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '1234567890', 'USER', CURRENT_TIMESTAMP),
+('Jane', 'Smith', 'jane@example.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0987654321', 'USER', CURRENT_TIMESTAMP);
+
+-- Admin is created by DataInitializer.java
+-- Username: Admin1, Password: 123, NIC: 123456789V
+
+-- Sample Schedules
+INSERT INTO schedules (movie_id, date, showtime, hall, price, available_seats, total_seats, created_at) VALUES
+(1, '2024-01-15', '10:00 AM', 'Hall A', 250.00, 100, 100, CURRENT_TIMESTAMP),
+(1, '2024-01-15', '2:00 PM', 'Hall A', 300.00, 100, 100, CURRENT_TIMESTAMP),
+(1, '2024-01-15', '6:00 PM', 'Hall B', 350.00, 150, 150, CURRENT_TIMESTAMP),
+(2, '2024-01-16', '11:00 AM', 'Hall C', 200.00, 80, 80, CURRENT_TIMESTAMP),
+(2, '2024-01-16', '3:00 PM', 'Hall C', 250.00, 80, 80, CURRENT_TIMESTAMP),
+(3, '2024-01-20', '7:00 PM', 'Hall A', 300.00, 100, 100, CURRENT_TIMESTAMP);
+
+-- Sample Discounts
+INSERT INTO discounts (discount_code, description, discount_type, discount_value, min_amount, max_discount, usage_limit, used_count, valid_from, valid_until, is_active, created_at) VALUES
+('WELCOME10', '10% off for new users', 'PERCENTAGE', 10.0, 200.0, 100.0, NULL, 0, '2024-01-01 00:00:00', '2024-12-31 23:59:59', true, CURRENT_TIMESTAMP),
+('STUDENT50', '₹50 off for students', 'FIXED_AMOUNT', 50.0, 150.0, NULL, NULL, 0, '2024-01-01 00:00:00', '2024-12-31 23:59:59', true, CURRENT_TIMESTAMP),
+('WEEKEND15', '15% off on weekends', 'PERCENTAGE', 15.0, 300.0, 200.0, 100, 0, '2024-01-01 00:00:00', '2024-06-30 23:59:59', true, CURRENT_TIMESTAMP);

@@ -1,130 +1,178 @@
+/* src/styles/globals.css */
+/* Global CSS file containing resets, common styles, and utility classes */
+/* This file provides consistent styling across the entire application */
+
+/* Import CSS variables from separate file */
 @import './variables.css';
 
+/* CSS Reset - Remove default browser styling */
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+  margin: 0;           /* Remove default margins */
+  padding: 0;          /* Remove default padding */
+  box-sizing: border-box; /* Include padding and border in element's total width */
 }
 
+/* Body Styles - Global page styling */
 body {
-  font-family: var(--font-primary);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background: var(--bg-cinema);
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-  min-height: 100vh;
-  color: var(--text-primary);
+  font-family: var(--font-primary);                    /* Set primary font family */
+  -webkit-font-smoothing: antialiased;                 /* Smooth font rendering on WebKit browsers */
+  -moz-osx-font-smoothing: grayscale;                  /* Smooth font rendering on Firefox */
+  background: var(--bg-cinema);                        /* Cinema-themed background image */
+  background-size: cover;                              /* Cover entire viewport */
+  background-position: center;                         /* Center background image */
+  background-attachment: fixed;                        /* Fixed background (parallax effect) */
+  min-height: 100vh;                                   /* Minimum height of 100% viewport height */
+  color: var(--text-primary);                          /* Set primary text color */
 }
 
+/* Main App Container */
 .app {
-  min-height: 100vh;
+  min-height: 100vh; /* Ensure app takes at least full viewport height */
 }
 
-/* Button Styles */
+/* Button Styles - Reusable button component */
 .btn {
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  text-decoration: none;
-  display: inline-block;
-  transition: var(--transition-normal);
-  font-weight: 500;
-  font-size: 1rem;
-  text-align: center;
+  padding: 0.75rem 1.5rem;        /* Vertical and horizontal padding */
+  border: none;                    /* Remove default border */
+  border-radius: var(--radius-sm); /* Rounded corners */
+  cursor: pointer;                 /* Hand cursor on hover */
+  text-decoration: none;           /* Remove underline from links */
+  display: inline-block;           /* Block display for proper spacing */
+  transition: var(--transition-normal); /* Smooth transition for hover effects */
+  font-weight: 500;               /* Medium font weight */
+  font-size: 1rem;                /* Standard font size */
+  text-align: center;             /* Center text within button */
 }
 
+/* Primary Button - Main action buttons */
 .btn-primary {
-  background: var(--color-primary);
-  color: white;
+  background: var(--color-primary); /* Use primary brand color */
+  color: white;                     /* White text for contrast */
 }
 
+/* Secondary Button - Alternative action buttons */
 .btn-secondary {
-  background: transparent;
-  color: white;
-  border: 1px solid white;
+  background: transparent;          /* Transparent background */
+  color: white;                     /* White text */
+  border: 1px solid white;         /* White border for definition */
 }
 
+/* Button Hover Effects - Interactive feedback */
 .btn:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);      /* Slight upward movement on hover */
+  box-shadow: var(--shadow-md);     /* Add shadow for depth */
 }
 
+/* Primary Button Hover - Darker background on hover */
 .btn-primary:hover {
-  background: var(--color-primary-dark);
+  background: var(--color-primary-dark); /* Darker shade of primary color */
 }
 
+/* Disabled Button State - Visual feedback for disabled buttons */
 .btn:disabled {
-  background: #666;
-  cursor: not-allowed;
-  transform: none;
+  background: #666;                 /* Gray background */
+  cursor: not-allowed;              /* Show disabled cursor */
+  transform: none;                  /* Remove hover transform */
 }
 
-/* Form Styles */
+/* Form Styles - Consistent form element styling */
 .form-group {
-  margin-bottom: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg); /* Space between form groups */
 }
 
+/* Form Labels - Clear labeling for form inputs */
 .form-group label {
-  display: block;
-  margin-bottom: var(--spacing-sm);
-  color: var(--text-secondary);
-  font-size: 0.9rem;
+  display: block;                   /* Block display for proper spacing */
+  margin-bottom: var(--spacing-sm); /* Space below label */
+  color: var(--text-secondary);     /* Secondary text color */
+  font-size: 0.9rem;               /* Slightly smaller font size */
 }
 
+/* Form Inputs - Styling for all form input types */
 .form-group input,
 .form-group select,
 .form-group textarea {
-  width: 100%;
-  padding: 0.75rem;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid var(--border-secondary);
-  border-radius: var(--radius-sm);
-  color: white;
-  font-size: 1rem;
-  transition: var(--transition-normal);
+  width: 100%;                      /* Full width of container */
+  padding: 0.75rem;                 /* Consistent padding */
+  background: rgba(255, 255, 255, 0.1); /* Semi-transparent white background */
+  border: 1px solid var(--border-secondary); /* Subtle border */
+  border-radius: var(--radius-sm);  /* Rounded corners */
+  color: white;                      /* White text for contrast */
+  font-size: 1rem;                  /* Standard font size */
+  transition: var(--transition-normal); /* Smooth transition for focus effects */
 }
 
+/* Placeholder Text - Styling for input placeholder text */
 .form-group input::placeholder,
 .form-group textarea::placeholder {
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.5); /* Semi-transparent white for subtle appearance */
 }
 
+/* Focus States - Visual feedback when form elements are focused */
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  background: rgba(255, 255, 255, 0.15);
+  outline: none;                     /* Remove default browser outline */
+  border-color: var(--color-primary); /* Highlight with primary color */
+  background: rgba(255, 255, 255, 0.15); /* Slightly more opaque background */
 }
 
-/* Container */
+/* Container - Centered content wrapper */
 .container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 var(--spacing-xl);
+  max-width: 1200px;                /* Maximum width for large screens */
+  margin: 0 auto;                    /* Center container horizontally */
+  padding: 0 var(--spacing-xl);     /* Horizontal padding for content spacing */
 }
 
-/* Loading Animation */
+/* Loading Animation - Spinning loader indicator */
 .loading {
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  border: 3px solid rgba(255, 255, 255, 0.3);
-  border-radius: 50%;
-  border-top-color: var(--color-primary);
-  animation: spin 1s ease-in-out infinite;
+  display: inline-block;             /* Inline block for proper spacing */
+  width: 20px;                       /* Fixed width */
+  height: 20px;                      /* Fixed height */
+  border: 3px solid rgba(255, 255, 255, 0.3); /* Semi-transparent white border */
+  border-radius: 50%;                /* Circular shape */
+  border-top-color: var(--color-primary); /* Primary color for top border */
+  animation: spin 1s ease-in-out infinite; /* Continuous spinning animation */
 }
 
+/* Keyframe animation for spinning effect */
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to { transform: rotate(360deg); }  /* Rotate from 0 to 360 degrees */
 }
 
-/* Responsive Design */
+/* Responsive Design - Mobile-first approach */
 @media (max-width: 768px) {
+  /* Reduce container padding on smaller screens */
   .container {
-    padding: 0 var(--spacing-md);
+    padding: 0 var(--spacing-md);    /* Use medium spacing instead of extra large */
   }
+}
+
+/* Loading Container - Full-screen loading state */
+.loading-container {
+  display: flex;                      /* Flexbox for centering */
+  flex-direction: column;             /* Stack elements vertically */
+  justify-content: center;            /* Center horizontally */
+  align-items: center;                /* Center vertically */
+  min-height: 100vh;                  /* Full viewport height */
+  background: var(--bg-cinema);       /* Cinema background */
+  color: white;                       /* White text */
+}
+
+/* Loading Spinner - Large spinning loader */
+.loading-spinner {
+  width: 50px;                        /* Larger size for visibility */
+  height: 50px;                       /* Square dimensions */
+  border: 4px solid rgba(255, 255, 255, 0.3); /* Semi-transparent border */
+  border-radius: 50%;                 /* Circular shape */
+  border-top-color: var(--color-primary); /* Primary color for top border */
+  animation: spin 1s ease-in-out infinite; /* Continuous spinning */
+  margin-bottom: 1rem;                /* Space below spinner */
+}
+
+/* Loading Text - Descriptive loading message */
+.loading-container p {
+  font-size: 1.1rem;                 /* Slightly larger text */
+  color: rgba(255, 255, 255, 0.8);   /* Semi-transparent white */
+  margin: 0;                          /* Remove default margins */
 }

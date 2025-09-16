@@ -1,4 +1,6 @@
 /* src/components/Header/Header.css */
+/* Header component styling with proper spacing and modern design */
+
 .header {
   background: var(--bg-primary);
   backdrop-filter: blur(10px);
@@ -6,6 +8,12 @@
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
+  /* Add visual debugging for spacing */
+  border: 2px solid transparent;
+}
+
+.header:hover {
+  border-color: rgba(255, 255, 255, 0.1);
 }
 
 .header-container {
@@ -15,6 +23,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 4rem; /* Further increased gap for very clear spacing between header elements */
 }
 
 .logo {
@@ -23,6 +32,22 @@
   color: var(--color-primary);
   text-decoration: none;
   transition: var(--transition-normal);
+  margin-right: 5rem; /* Further increased right margin for very clear space between logo and nav menu */
+  flex-shrink: 0; /* Prevent logo from shrinking */
+  min-width: 150px; /* Ensure logo has minimum width */
+  /* Add visual indicator for spacing */
+  position: relative;
+}
+
+.logo::after {
+  content: '';
+  position: absolute;
+  right: -2.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 30px;
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .logo:hover {
@@ -35,6 +60,23 @@
   gap: 2rem;
   margin: 0;
   padding: 0;
+  margin-right: 4rem; /* Further increased right margin for very clear space between nav menu and auth buttons */
+  flex: 1; /* Allow nav menu to take available space */
+  justify-content: center; /* Center the navigation items */
+  min-width: 400px; /* Ensure nav menu has minimum width */
+  /* Add visual indicator for spacing */
+  position: relative;
+}
+
+.nav-menu::after {
+  content: '';
+  position: absolute;
+  right: -2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 30px;
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .nav-link {
@@ -55,24 +97,33 @@
 .nav-link.active::after {
   content: '';
   position: absolute;
-  bottom: -8px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60%;
-  height: 2px;
+  bottom: -6px;
+  left: 0;
+  width: 100%;
+  height: 3px;
   background: var(--color-primary);
-  border-radius: 1px;
+  border-radius: 2px;
 }
 
 .auth-buttons {
   display: flex;
   gap: 1rem;
   align-items: center;
+  flex-shrink: 0; /* Prevent auth buttons from shrinking */
+  margin-left: 3rem; /* Further increased left margin for very clear spacing */
+  min-width: 200px; /* Ensure auth buttons have minimum width */
 }
 
 .auth-buttons .btn {
   padding: 0.5rem 1.5rem;
   font-size: 0.9rem;
+}
+
+.user-welcome {
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  margin-right: 1rem;
+  font-weight: 500;
 }
 
 .mobile-menu-toggle {

@@ -1,138 +1,140 @@
 // src/pages/Home/Home.js
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import './Home.css';
 
 const Home = () => {
   const navigate = useNavigate();
-  const [nowPlayingMovies, setNowPlayingMovies] = useState([]);
-  const [upcomingMovies, setUpcomingMovies] = useState([]);
+  const { isAuthenticated } = useAuth();
+  const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
-  
-  const nowPlayingRef = useRef(null);
-  const upcomingRef = useRef(null);
+  const [activeCategory, setActiveCategory] = useState('now-playing');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  // Mock data with your specified movies and correct image paths
-  const mockMovies = {
-    nowPlaying: [
-      {
-        id: 1,
-        title: 'Havoc',
-        genre: 'Action • Drama',
-        year: 2024,
-        duration: '2h 15min',
-        rating: 4.2,
-        poster: '/images/havoc deatails.jpeg'
-      },
-      {
-        id: 2,
-        title: 'Freaky Tales',
-        genre: 'Horror • Comedy',
-        year: 2024,
-        duration: '1h 55min',
-        rating: 4.0,
-        poster: '/images/Freaky details.jpeg'
-      },
-      {
-        id: 3,
-        title: 'Sinners',
-        genre: 'Thriller • Crime',
-        year: 2024,
-        duration: '2h 05min',
-        rating: 4.3,
-        poster: '/images/Sinners details.jpeg'
-      },
-      {
-        id: 4,
-        title: 'Bridget Jones: Mad About the Boy',
-        genre: 'Romance • Comedy',
-        year: 2024,
-        duration: '1h 45min',
-        rating: 3.8,
-        poster: '/images/bridget jones mad about the boy details.jpeg'
-      }
-    ],
-    upcoming: [
-      {
-        id: 5,
-        title: 'Avatar 3',
-        genre: 'Sci-Fi • Adventure',
-        year: 2025,
-        duration: '3h 10min',
-        rating: 4.9,
-        poster: '/images/Avathar 3.jpeg'
-      },
-      {
-        id: 6,
-        title: 'கூலி (Coolie)',
-        genre: 'Action • Drama',
-        year: 2025,
-        duration: '2h 30min',
-        rating: 4.5,
-        poster: '/images/cooli.jpeg'
-      },
-      {
-        id: 7,
-        title: 'Mission: Impossible',
-        genre: 'Action • Thriller',
-        year: 2025,
-        duration: '2h 45min',
-        rating: 4.7,
-        poster: '/images/Mission imposible.jpeg'
-      },
-      {
-        id: 8,
-        title: 'Now You See Me 3',
-        genre: 'Thriller • Mystery',
-        year: 2025,
-        duration: '2h 20min',
-        rating: 4.4,
-        poster: '/images/now you see me 3.jpeg'
-      }
-    ]
-  };
+  // Featured movies data
+  const featuredMovies = [
+    {
+      id: 1,
+      title: 'HAVOC',
+      genre: 'Action • Drama',
+      year: 2024,
+      rating: 4.5,
+      poster: '/images/havoc deatails.jpeg',
+      banner: '/images/Havoc.jpeg',
+      featured: true,
+      description: 'An intense action drama that will keep you on the edge of your seat.',
+      category: 'now-playing'
+    },
+    {
+      id: 2,
+      title: 'FREAKY',
+      genre: 'Horror • Comedy',
+      year: 2024,
+      rating: 4.2,
+      poster: '/images/Freaky details.jpeg',
+      banner: '/images/Freaky.jpeg',
+      description: 'A thrilling horror comedy that blends scares with laughs.',
+      category: 'now-playing'
+    },
+    {
+      id: 3,
+      title: 'SINNERS',
+      genre: 'Thriller • Crime',
+      year: 2024,
+      rating: 4.8,
+      poster: '/images/Sinners details.jpeg',
+      banner: '/images/Sinners.jpg',
+      description: 'A gripping crime thriller with unexpected twists.',
+      category: 'now-playing'
+    },
+    {
+      id: 4,
+      title: 'BRIDGET JONES MAD ABOUT THE BOY',
+      genre: 'Romance • Comedy',
+      year: 2024,
+      rating: 4.0,
+      poster: '/images/bridget jones mad about the boy details.jpeg',
+      banner: '/images/bridget jones mad about the boy.jpeg',
+      description: 'The beloved romantic comedy continues with more laughs.',
+      category: 'now-playing'
+    },
+    {
+      id: 5,
+      title: 'MISSION IMPOSSIBLE',
+      genre: 'Action • Adventure',
+      year: 2024,
+      rating: 4.7,
+      poster: '/images/Mission imposible.jpeg',
+      banner: '/images/Mission imposible.jpeg',
+      description: 'The ultimate spy thriller returns with more action.',
+      category: 'coming-soon'
+    },
+    {
+      id: 6,
+      title: 'NOW YOU SEE ME 3',
+      genre: 'Mystery • Thriller',
+      year: 2024,
+      rating: 4.3,
+      poster: '/images/now you see me 3.jpeg',
+      banner: '/images/now you see me 3.jpeg',
+      description: 'The master magicians return for their greatest trick yet.',
+      category: 'coming-soon'
+    },
+    {
+      id: 7,
+      title: 'KOOLI',
+      genre: 'Action',
+      year: 2024,
+      rating: 4.1,
+      poster: '/images/cooli.jpeg',
+      banner: '/images/cooli.jpeg',
+      description: 'High-octane action entertainer.',
+      category: 'coming-soon'
+    },
+    {
+      id: 8,
+      title: 'AVATAR 3',
+      genre: 'Sci-Fi • Adventure',
+      year: 2025,
+      rating: 4.6,
+      poster: '/images/Avathar 3.jpeg',
+      banner: '/images/Avathar 3.jpeg',
+      description: 'Return to Pandora in an epic sequel.',
+      category: 'coming-soon'
+    }
+  ];
+
+  // Main featured movie (first movie)
+  const featuredMovie = featuredMovies[0];
 
   useEffect(() => {
     const loadMovies = async () => {
       setLoading(true);
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      setNowPlayingMovies(mockMovies.nowPlaying);
-      setUpcomingMovies(mockMovies.upcoming);
+      await new Promise(resolve => setTimeout(resolve, 500));
+      setMovies(featuredMovies);
       setLoading(false);
     };
 
     loadMovies();
   }, []);
 
-  // Navigation function
-  const goToNowPlaying = () => {
-    navigate('/movies');
-  };
+  const filteredMovies = movies.filter(movie => movie.category === activeCategory);
 
-  // Scroll function for horizontal movie lists
-  const scrollHorizontal = (ref, direction) => {
-    const container = ref.current;
-    const scrollAmount = 300;
-    
-    if (direction === 'left') {
-      container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-    } else {
-      container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-    }
-  };
+  const nowPlaying = useMemo(() =>
+    movies.filter(m => m.category === 'now-playing'),
+  [movies]);
 
-  // Social media click handler
-  const handleSocialClick = (platform) => {
-    console.log(`Opening ${platform}`);
-  };
+  const comingSoon = useMemo(() =>
+    movies.filter(m => m.category === 'coming-soon'),
+  [movies]);
 
   if (loading) {
     return (
       <div className="home-loading">
         <div className="loading-spinner">
           <div className="loading"></div>
-          <p>Loading amazing movies...</p>
+          <p>Loading GK Cinemax...</p>
         </div>
       </div>
     );
@@ -140,203 +142,138 @@ const Home = () => {
 
   return (
     <div className="home">
-      {/* Header Section */}
-      <header className="header-section">
-        <div className="container">
-          <div className="header-content">
-            <div className="logo">
-              <h1>GK cinemax</h1>
-            </div>
-            <div className="auth-section">
-              <Link to="/signin" className="auth-link">Sign In</Link>
-              <Link to="/login" className="auth-link">Log In</Link>
-              <div className="profile-avatar">
-                <img 
-                  src="/images/profile.webp" 
-                  alt="Profile"
-                  onError={(e) => {
-                    e.target.src = '/images/placeholder-profile.jpg';
-                  }}
-                />
-              </div>
-            </div>
+      {/* Header */}
+      <header className="cinema-header">
+        <div className="header-container">
+          <div className="logo">
+            <h1>GK cinemax</h1>
+          </div>
+          <nav className="main-nav">
+            <Link to="/" className="nav-link active">Home</Link>
+            <Link to="/movies" className="nav-link">Movies</Link>
+            <Link to="/schedule" className="nav-link">Schedule</Link>
+            <Link to="/about" className="nav-link">About</Link>
+          </nav>
+          {/* top-actions moved into hero */}
+          <div className="auth-section">
+            <Link to="/signin" className="auth-btn">Sign In</Link>
+            <Link to="/login" className="auth-btn login">Log In</Link>
           </div>
         </div>
       </header>
 
-      {/* Search Section */}
-      <section className="search-section">
-        <div className="container">
-          <div className="search-container">
-            <div className="search-icon">🔍</div>
-            <input 
-              type="text" 
-              placeholder="Search Here" 
+      {/* Large Hero Banner */}
+      <section className="hero-banner">
+        <div className="hero-image-container">
+          <img 
+            src={'/images/Theater.jpeg'}
+            alt={featuredMovie.title}
+            className="hero-image"
+            onError={(e) => {
+              e.target.src = '/images/Theater.jpeg';
+            }}
+          />
+          <div className="hero-overlay"></div>
+        </div>
+        {/* Centered search + buttons inside hero */}
+        <div className="hero-controls">
+          <div className="search-wrap large">
+            <span className="search-icon">🔍</span>
+            <input
+              type="text"
               className="search-input"
+              placeholder="Search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
             />
             <button className="search-btn">Search</button>
           </div>
-        </div>
-      </section>
-
-      {/* Navigation Buttons Section */}
-      <section className="navigation-section">
-        <div className="container">
-          <div className="nav-buttons">
-            <Link to="/admin-login" className="nav-btn">
+          <div className="pill-row">
+            <button
+              className="nav-pill"
+              onClick={() => navigate('/admin-login')}
+            >
               Admin
-            </Link>
-            <Link to="/discounts" className="nav-btn">
+            </button>
+            <button
+              className="nav-pill"
+              onClick={() => navigate('/discount')}
+            >
               Discount
-            </Link>
-            <Link to="/schedule" className="nav-btn">
+            </button>
+            <button
+              className="nav-pill"
+              onClick={() => navigate('/schedule')}
+            >
               Schedule
-            </Link>
-            <Link to="/movies" className="nav-btn now-playing-nav">
+            </button>
+            <button
+              className="nav-pill"
+              onClick={() => navigate('/movies')}
+            >
               Now Playing
-            </Link>
+            </button>
           </div>
         </div>
       </section>
 
-      {/* Movies Section */}
-      <section className="movies-main-section">
+      {/* Now Playing Row */}
+      <section className="row-section">
         <div className="container">
-          {/* Now Playing Section - ENHANCED */}
-          <div className="movies-section now-playing-section">
-            <div className="section-header">
-              <h2 className="section-title">
-                Now Playing
-              </h2>
-            </div>
-            <div className="movies-scroll-container" ref={nowPlayingRef}>
-              <div className="movies-scroll">
-                {nowPlayingMovies.map(movie => (
-                  <div key={movie.id} className="movie-scroll-item">
-                    <div className="movie-poster-scroll">
-                      <img 
-                        src={movie.poster} 
-                        alt={movie.title}
-                        onError={(e) => {
-                          e.target.src = '/images/placeholder-movie.jpg';
-                        }}
-                      />
-                      <div className="movie-overlay">
-                        <Link to={`/movie/${movie.id}`} className="overlay-btn">
-                          View Details
-                        </Link>
-                      </div>
-                    </div>
-                    <div className="movie-info-scroll">
-                      <h4 className="movie-title-scroll">{movie.title}</h4>
-                      <p className="movie-genre-scroll">{movie.genre}</p>
-                      <div className="movie-rating-scroll">
-                        <div className="stars-small">
-                          {[...Array(5)].map((_, i) => (
-                            <span key={i} className={`star ${i < Math.floor(movie.rating) ? 'filled' : 'empty'}`}>★</span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+          <div className="row-header">
+            <h2 className="row-title">Now playing</h2>
+            <span className="row-pill">Now Playing</span>
           </div>
-
-          {/* Upcoming Movies Section */}
-          <div className="movies-section upcoming-section">
-            <div className="section-header">
-              <h2 className="section-title">Up Coming</h2>
-            </div>
-            <div className="movies-scroll-container" ref={upcomingRef}>
-              <div className="movies-scroll">
-                {upcomingMovies.map(movie => (
-                  <div key={movie.id} className="movie-scroll-item">
-                    <div className="movie-poster-scroll">
-                      <img 
-                        src={movie.poster} 
-                        alt={movie.title}
-                        onError={(e) => {
-                          e.target.src = '/images/placeholder-movie.jpg';
-                        }}
-                      />
-                      <div className="movie-overlay">
-                        <div className="overlay-btn coming-soon">
-                          Coming Soon
-                        </div>
-                      </div>
-                    </div>
-                    <div className="movie-info-scroll">
-                      <h4 className="movie-title-scroll">{movie.title}</h4>
-                      <p className="movie-genre-scroll">{movie.genre}</p>
-                      <div className="movie-rating-scroll">
-                        <div className="stars-small">
-                          {[...Array(5)].map((_, i) => (
-                            <span key={i} className={`star ${i < Math.floor(movie.rating) ? 'filled' : 'empty'}`}>★</span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+          <div className="card-row" role="list">
+            {nowPlaying
+              .filter(m => m.title.toLowerCase().includes(searchQuery.toLowerCase()))
+              .map((movie) => (
+              <div key={movie.id} className="row-card" role="listitem">
+                <img
+                  src={movie.banner || movie.poster}
+                  alt={movie.title}
+                  className="row-card-img"
+                  onError={(e) => { e.target.src = '/images/Theater.jpeg'; }}
+                />
+                <button className="row-play">▶</button>
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Contact & Map Section */}
-      <section className="contact-section">
+      {/* Upcoming Row */}
+      <section className="row-section">
         <div className="container">
-          <div className="contact-content">
-            <div className="contact-info">
-              <h2 className="section-title">GK Cinemax</h2>
-              <div className="contact-details">
-                <div className="contact-item">
-                  <div className="contact-icon">📍</div>
-                  <div className="contact-text">
-                    <h4>Address</h4>
-                    <p>123 Cinema Street, Entertainment District<br />Movie City, MC 12345</p>
-                  </div>
-                </div>
-                <div className="contact-item">
-                  <div className="contact-icon">📞</div>
-                  <div className="contact-text">
-                    <h4>Phone</h4>
-                    <p>+1 (555) 123-4567</p>
-                  </div>
-                </div>
-                <div className="contact-item">
-                  <div className="contact-icon">📧</div>
-                  <div className="contact-text">
-                    <h4>Email</h4>
-                    <p>info@gkcinemas.com</p>
-                  </div>
-                </div>
-                <div className="contact-item">
-                  <div className="contact-icon">🕒</div>
-                  <div className="contact-text">
-                    <h4>Hours</h4>
-                    <p>Daily: 10:00 AM - 11:00 PM</p>
-                  </div>
-                </div>
+          <div className="row-header">
+            <h2 className="row-title">Upcoming</h2>
+          </div>
+          <div className="card-row" role="list">
+            {comingSoon
+              .filter(m => m.title.toLowerCase().includes(searchQuery.toLowerCase()))
+              .map((movie) => (
+              <div key={movie.id} className="row-card small" role="listitem">
+                <img
+                  src={movie.banner || movie.poster}
+                  alt={movie.title}
+                  className="row-card-img"
+                  onError={(e) => { e.target.src = '/images/Theater.jpeg'; }}
+                />
+                <button className="row-play">▶</button>
               </div>
-            </div>
-            <div className="map-container">
-              <div className="map-placeholder">
-                <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3022.1!2d-73.986!3d40.748!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDDCsDQ0JzUzLjAiTiA3M8KwNTknMDkuNiJX!5e0!3m2!1sen!2sus!4v1620000000000!5m2!1sen!2sus"
-                  width="100%"
-                  height="300"
-                  style={{ border: 0, borderRadius: '8px' }}
-                  allowFullScreen=""
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  title="GK Cinemas Location"
-                ></iframe>
-              </div>
-            </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Theater Rating */}
+      <section className="rating-section">
+        <div className="container">
+          <h3 className="rating-title">Theater Rating</h3>
+          <div className="rating-stars">
+            {[...Array(5)].map((_, i) => (
+              <span key={i} className={`star ${i < 4 ? 'filled' : ''}`}>★</span>
+            ))}
           </div>
         </div>
       </section>
@@ -344,61 +281,34 @@ const Home = () => {
       {/* Footer */}
       <footer className="footer">
         <div className="footer-content">
-          <div className="footer-section">
-            <h3>GK Cinemas</h3>
-            <p>Experience Cinema Like Never Before</p>
-          </div>
-          <div className="footer-section">
-            <h4>Quick Links</h4>
-            <ul>
-              <li><Link to="/">Home</Link></li>
-              <li><Link to="/schedule">Schedule</Link></li>
-              <li><Link to="/now-playing">Now Playing</Link></li>
-              <li><Link to="/about">About</Link></li>
-            </ul>
-          </div>
-          <div className="footer-section">
-            <h4>Contact</h4>
-            <p>📧 info@gkcinemas.com</p>
-            <p>📞 (555) 123-4567</p>
-            <p>📍 123 Cinema Street, Movie City</p>
-          </div>
-          <div className="footer-section">
-            <h4>Follow Us</h4>
-            <div className="social-links">
-              <button 
-                onClick={() => handleSocialClick('Facebook')} 
-                aria-label="Facebook"
-                className="social-btn"
-              >
-                📘
-              </button>
-              <button 
-                onClick={() => handleSocialClick('Twitter')} 
-                aria-label="Twitter"
-                className="social-btn"
-              >
-                🐦
-              </button>
-              <button 
-                onClick={() => handleSocialClick('Instagram')} 
-                aria-label="Instagram"
-                className="social-btn"
-              >
-                📷
-              </button>
-              <button 
-                onClick={() => handleSocialClick('YouTube')} 
-                aria-label="YouTube"
-                className="social-btn"
-              >
-                📺
-              </button>
+          <div className="footer-info">
+            <div className="footer-contact">
+              <h4 className="contact-title">Contact</h4>
+              <div className="contact-item">
+                <span className="contact-icon">📍</span>
+                <span>Patabedda Road, Batticaloa, Kinniya, Eastern Province</span>
+              </div>
+              <div className="contact-item">
+                <span className="contact-icon">📞</span>
+                <span>SL: +94-0773502680, SL: +94-769171906</span>
+              </div>
+              <div className="contact-item">
+                <span className="contact-icon">📧</span>
+                <span>gkcinemaxbusiness.contact@gmail.com</span>
+              </div>
+            </div>
+            <div className="footer-map">
+              <iframe
+                title="map"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126741.431!2d80.0!3d7.0!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2z!5e0!3m2!1sen!2slk!4v1700000000000"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
             </div>
           </div>
         </div>
         <div className="footer-bottom">
-          <p>&copy; 2024 GK Cinemas. All rights reserved.</p>
+          <p>&copy; 2024 GK Cinemax. All rights reserved.</p>
         </div>
       </footer>
     </div>

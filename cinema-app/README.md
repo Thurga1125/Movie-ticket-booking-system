@@ -1,70 +1,217 @@
-# Getting Started with Create React App
+# WARP.md
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+This file provides guidance to WARP (warp.dev) when working with code in this repository.
 
-## Available Scripts
+## Project Overview
 
-In the project directory, you can run:
+Cinema App is a full-stack movie booking application with:
+- **Backend**: Spring Boot 3.2.0 + MongoDB + JWT Authentication
+- **Frontend**: React 18 + React Router + Axios
+- **Architecture**: RESTful API with JWT-based authentication and role-based authorization
 
-### `npm start`
+## Development Commands
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### Backend (Spring Boot)
+```bash
+cd cinema-app-backend
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+# Start the backend server
+./mvnw spring-boot:run
 
-### `npm test`
+# Run on different port if 8080 is occupied
+./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+# Build the application
+./mvnw clean package
 
-### `npm run build`
+# Run tests
+./mvnw test
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+# Run specific test class
+./mvnw test -Dtest=MovieControllerTest
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+# Clean and rebuild
+./mvnw clean compile
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Frontend (React)
+```bash
+cd cinema-frontend
 
-### `npm run eject`
+# Install dependencies
+npm install
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+# Start development server
+npm start
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+# Build for production
+npm build
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+# Run tests
+npm test
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+# Run tests with coverage
+npm test -- --coverage
+```
 
-## Learn More
+### Full Application Startup
+```bash
+# Use the provided startup script (handles port conflicts and prerequisites)
+./start-cinema-app.sh
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+# Or start both manually:
+# Terminal 1: cd cinema-app-backend && ./mvnw spring-boot:run
+# Terminal 2: cd cinema-frontend && npm start
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### Database Management
+```bash
+# Check if MongoDB is running
+brew services list | grep mongodb
 
-### Code Splitting
+# Start MongoDB (via Homebrew)
+brew services start mongodb/brew/mongodb-community
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+# Stop MongoDB
+brew services stop mongodb/brew/mongodb-community
 
-### Analyzing the Bundle Size
+# Connect to MongoDB shell
+mongosh cinemadb
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## Architecture Overview
 
-### Making a Progressive Web App
+### Backend Structure (`cinema-app-backend/src/main/java/com/cinema/`)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+**Core Layers:**
+- `entity/` - MongoDB document models (User, Movie, Booking, Schedule, Payment, Discount, Admin)
+- `repository/` - Spring Data MongoDB repositories
+- `controller/` - REST API endpoints with role-based access control
+- `security/` - JWT authentication & authorization filters
+- `dto/` - Data Transfer Objects for API requests/responses
+- `config/` - Configuration classes including SecurityConfig and data initialization
 
-### Advanced Configuration
+**Key Security Features:**
+- JWT token-based authentication with 24-hour expiration
+- Role-based access control (USER vs ADMIN)
+- CORS configured for React frontend on port 3000
+- Password encryption using BCrypt
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+### Frontend Structure (`cinema-frontend/src/`)
 
-### Deployment
+**Architecture Pattern:** Context + Components + Pages
+- `context/` - AuthContext and AdminContext for global state management
+- `components/` - Reusable UI components with protected route wrappers
+- `pages/` - Feature-specific pages (user flows and admin management)
+- `services/apiService.js` - Centralized API layer with automatic JWT token handling
+- `utils/` - Authentication utilities and admin management helpers
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+**API Integration:**
+- Axios-based API service with automatic token injection
+- Proxy configuration to backend on `http://localhost:8080`
+- Comprehensive error handling and response management
 
-### `npm run build` fails to minify
+### Authentication Flow
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+**User Authentication:**
+1. Login: `POST /api/auth/login` → Returns JWT token
+2. Registration: `POST /api/auth/register`
+3. Token stored in localStorage and auto-included in subsequent requests
+
+**Admin Authentication:**
+1. Admin login: `POST /api/auth/admin/login` (requires username, password, NIC)
+2. Separate admin token and context management
+3. Protected admin routes with `ProtectedAdminRoute` component
+
+### Database Schema (MongoDB Collections)
+
+- `users` - User accounts with email/password authentication
+- `admins` - Admin accounts with username/password/NIC authentication
+- `movies` - Movie catalog with ratings, cast, trailers
+- `schedules` - Movie showtimes with theater and pricing information
+- `bookings` - User ticket bookings with seat selection
+- `payments` - Payment transaction records
+- `discounts` - Promotional codes and offers
+
+## Common Development Tasks
+
+### Adding New API Endpoints
+
+1. Create entity in `entity/` package
+2. Create repository interface extending `MongoRepository`
+3. Add controller with appropriate security annotations:
+   ```java
+   @RestController
+   @RequestMapping("/api/entityname")
+   @CrossOrigin(origins = "http://localhost:3000")
+   public class EntityController {
+       @PreAuthorize("hasRole('ADMIN')")  // For admin-only endpoints
+       // or @PreAuthorize("hasRole('USER')") for user endpoints
+   }
+   ```
+4. Add API methods to `src/services/apiService.js`
+
+### Database Configuration
+
+**Development (Default):**
+- MongoDB running on `localhost:27017`
+- Database: `cinemadb`
+- Connection configured in `application.properties`
+
+**Production:**
+- Update `spring.data.mongodb.uri` for MongoDB Atlas or remote instance
+- Ensure secure JWT secret key in production environment
+
+### Port Conflict Resolution
+```bash
+# Find process using port 8080
+lsof -i :8080
+
+# Kill process on port 8080
+lsof -ti:8080 | xargs kill -9
+
+# Kill both frontend and backend processes
+pkill -f spring-boot:run && pkill -f react-scripts
+```
+
+### Testing
+
+**Backend Testing:**
+- Spring Boot Test with `@SpringBootTest`
+- MongoDB test containers or embedded MongoDB for integration tests
+- Security testing with `@WithMockUser`
+
+**Frontend Testing:**
+- React Testing Library setup
+- Component tests with context providers
+- API service mocking for unit tests
+
+## Important Configuration Files
+
+- `cinema-app-backend/src/main/resources/application.properties` - Backend configuration
+- `cinema-frontend/package.json` - Frontend dependencies and proxy setup
+- `cinema-app-backend/pom.xml` - Maven dependencies and build configuration
+- `start-cinema-app.sh` - Full application startup script with error handling
+
+## Default Test Accounts
+
+**User Account:**
+- Email: `john@example.com`
+- Password: `password`
+
+**Admin Account:**
+- Username: `Admin1`
+- Password: `123`
+- NIC: `123456789V`
+
+## API Endpoints Summary
+
+**Public:** `/api/movies`, `/api/schedules`
+**User Protected:** `/api/bookings`, `/api/payments`
+**Admin Protected:** `/api/movies/*` (CRUD), `/api/schedules/*` (management), `/api/discounts/*`
+
+## Environment URLs
+
+- Frontend: `http://localhost:3000`
+- Backend API: `http://localhost:8080/api`
+- MongoDB: `mongodb://localhost:27017/cinemadb`

@@ -1,28 +1,106 @@
 // src/pages/SignIn/SignIn.js
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import './SignIn.css';
 
 const SignIn = () => {
+  const navigate = useNavigate();
+  const { register } = useAuth();
   const [formData, setFormData] = useState({
-    fullName: '',
-    nameWithInitials: '',
-    address: '',
-    contactNo: '',
-    email: ''
+    name: '',
+    email: '',
+    password: '',
+    confirmPassword: ''
   });
+  
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+
+  // Clear any error state when component mounts and ensure clean initial state
+  useEffect(() => {
+    console.log('SignIn component mounted');
+    // Force clear any error state
+    setError('');
+    setSuccessMessage('');
+  }, []);
 
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
     });
+    // Clear error and success messages when user starts typing
+    if (error) setError('');
+    if (successMessage) setSuccessMessage('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Form submitted:', formData);
-    // Handle form submission logic here
+    setIsSubmitting(true);
+    setError('');
+
+    // Validate passwords match
+    if (formData.password !== formData.confirmPassword) {
+      setError('Passwords do not match');
+      setIsSubmitting(false);
+      return;
+    }
+
+    // Validate password length
+    if (formData.password.length < 6) {
+      setError('Password must be at least 6 characters long');
+      setIsSubmitting(false);
+      return;
+    }
+
+    // Validate name
+    if (formData.name.trim().length < 2) {
+      setError('Name must be at least 2 characters long');
+      setIsSubmitting(false);
+      return;
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      setError('Please enter a valid email address');
+      setIsSubmitting(false);
+      return;
+    }
+
+    try {
+      console.log('SignIn: Starting registration process...');
+      
+      // Map form data to backend SignupRequest DTO
+      const userData = {
+        name: formData.name,
+        email: formData.email.toLowerCase(),
+        password: formData.password,
+        confirmPassword: formData.confirmPassword,
+        contactNo: 'N/A'
+      };
+
+      console.log('SignIn: Submitting registration for:', userData.email);
+      const result = await register(userData);
+      console.log('SignIn: Registration result:', result);
+      
+      if (result && result.success) {
+        setSuccessMessage('Account created successfully! Redirecting...');
+        // Navigate to home page after successful registration
+        setTimeout(() => {
+          navigate('/', { replace: true });
+        }, 1000);
+      } else {
+        setError(result?.message || 'Registration failed. Please try again.');
+      }
+    } catch (err) {
+      console.error('SignIn: Registration error:', err);
+      setError(err.message || 'Registration failed. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleSocialLogin = (provider) => {
@@ -42,7 +120,13 @@ const SignIn = () => {
             <div className="signin-nav">
               <Link to="/" className="home-link">Home</Link>
               <div className="signin-profile-avatar">
-                <img src="/images/profile.webp" alt="Profile" />
+                <img 
+                  src="/images/profile.webp" 
+                  alt="Profile" 
+                  onError={(e) => {
+                    e.target.src = '/images/placeholder-profile.jpg';
+                  }}
+                />
               </div>
             </div>
           </div>
@@ -51,56 +135,32 @@ const SignIn = () => {
         {/* Main Content */}
         <div className="signin-main">
           <div className="signin-form-container">
+            <h2 className="signin-title">Sign In</h2>
+            
+            {error && (
+              <div className="error-message">
+                {error}
+              </div>
+            )}
+            
+            {successMessage && (
+              <div className="success-message">
+                {successMessage}
+              </div>
+            )}
+            
             <form className="signin-form" onSubmit={handleSubmit}>
               <div className="form-group">
-                <label htmlFor="fullName">Full Name:</label>
+                <label htmlFor="name">Full Name:</label>
                 <input
                   type="text"
-                  id="fullName"
-                  name="fullName"
+                  id="name"
+                  name="name"
                   placeholder="Full Name"
-                  value={formData.fullName}
+                  value={formData.name}
                   onChange={handleChange}
                   required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="nameWithInitials">Name With Initials:</label>
-                <input
-                  type="text"
-                  id="nameWithInitials"
-                  name="nameWithInitials"
-                  placeholder="Name With Initials"
-                  value={formData.nameWithInitials}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="address">Address:</label>
-                <input
-                  type="text"
-                  id="address"
-                  name="address"
-                  placeholder="Address"
-                  value={formData.address}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="contactNo">Contact No:</label>
-                <input
-                  type="tel"
-                  id="contactNo"
-                  name="contactNo"
-                  placeholder="Contact No"
-                  value={formData.contactNo}
-                  onChange={handleChange}
-                  required
+                  disabled={isSubmitting}
                 />
               </div>
 
@@ -114,8 +174,45 @@ const SignIn = () => {
                   value={formData.email}
                   onChange={handleChange}
                   required
+                  disabled={isSubmitting}
                 />
               </div>
+
+              <div className="form-group">
+                <label htmlFor="password">Password:</label>
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="Password (min 6 characters)"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="confirmPassword">Confirm Password:</label>
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  placeholder="Confirm Password"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  required
+                  disabled={isSubmitting}
+                />
+              </div>
+              
+              <button 
+                type="submit" 
+                className="signin-submit-btn" 
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? 'Creating Account...' : 'Sign In'}
+              </button>
             </form>
 
             {/* Social Login Section */}
@@ -125,34 +222,37 @@ const SignIn = () => {
                 <button 
                   className="social-btn google-btn"
                   onClick={() => handleSocialLogin('Google')}
+                  type="button"
                 >
                   <img src="/images/Google.jpeg" alt="Google" />
                 </button>
                 <button 
                   className="social-btn facebook-btn"
                   onClick={() => handleSocialLogin('Facebook')}
+                  type="button"
                 >
                   <img src="/images/Facebook.png" alt="Facebook" />
                 </button>
                 <button 
                   className="social-btn twitter-btn"
                   onClick={() => handleSocialLogin('Twitter')}
+                  type="button"
                 >
                   <img src="/images/Twitter.png" alt="Twitter" />
                 </button>
                 <button 
                   className="social-btn instagram-btn"
                   onClick={() => handleSocialLogin('Instagram')}
+                  type="button"
                 >
                   <img src="/images/Insta.png" alt="Instagram" />
                 </button>
               </div>
             </div>
 
-            {/* Submit Button */}
-            <button type="submit" className="signin-submit-btn" onClick={handleSubmit}>
-              Sign In
-            </button>
+            <div className="signin-links">
+              <Link to="/login" className="signin-link">Already have an account? Log In</Link>
+            </div>
           </div>
         </div>
 

@@ -1,17 +1,27 @@
 // src/pages/AdminLogin/AdminLogin.js
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './AdminLogin.css';
+import { useAdmin } from '../../context/AdminContext';
+import AdminDebug from '../../components/AdminDebug/AdminDebug';
 
 const AdminLogin = () => {
+  const { admin, adminLogin, adminLogout, isAdminAuthenticated } = useAdmin();
   const [formData, setFormData] = useState({
-    userName: '',
+    username: '',
     password: '',
-    nicNo: ''
+    nicNumber: ''
   });
+
+  const validateNIC = (nic) => {
+    const nicRegex = /^[0-9]{9}[VvXx]$|^[0-9]{12}$/;
+    return nicRegex.test(nic);
+  };
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
+
+  // Admin authentication is now handled by AdminContext
 
   const handleChange = (e) => {
     setFormData({
@@ -28,26 +38,36 @@ const AdminLogin = () => {
     setError('');
 
     try {
-      // Simulate admin authentication
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      if (!validateNIC(formData.nicNumber)) {
+        throw new Error('Invalid NIC number format. Please use format: 123456789V or 12 digits');
+      }
+
+      // Use admin context for authentication
+      const result = await adminLogin(formData.username, formData.password, formData.nicNumber);
       
-      // Basic validation (you can implement proper authentication here)
-      if (formData.userName === 'admin' && formData.password === 'admin123') {
-        console.log('Admin Login Successful:', formData);
-        // Store admin session (you can use proper authentication)
-        localStorage.setItem('adminLoggedIn', 'true');
-        localStorage.setItem('adminUser', JSON.stringify(formData));
+      if (result.success) {
+        // Navigate to admin dashboard
+        navigate('/admin');
         
-        // Redirect to admin dashboard or stay on this page
-        alert('Login Successful!');
+        // Clear any previous errors
+        setError('');
       } else {
-        setError('Invalid credentials. Please try again.');
+        setError(result.message || 'Login failed. Please try again.');
       }
     } catch (err) {
-      setError('Login failed. Please try again.');
+      setError(err.message || 'Login failed. Please try again.');
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleLogout = () => {
+    // Use admin context logout
+    adminLogout();
+    
+    // Reset form state
+    setFormData({ username: '', password: '', nicNumber: '' });
+    setError('');
   };
 
   return (
@@ -74,81 +94,143 @@ const AdminLogin = () => {
       {/* Main Content */}
       <main className="admin-main">
         <div className="admin-form-container">
-          <h2 className="admin-login-title">Admin Login</h2>
-          <form onSubmit={handleSubmit} className="admin-login-form">
-            <div className="admin-input-section">
-              {error && (
-                <div className="error-message">
-                  {error}
-                </div>
-              )}
-
-              <div className="admin-input-group">
-                <label>User Name:</label>
-                <input
-                  type="text"
-                  name="userName"
-                  placeholder="Enter your username"
-                  value={formData.userName}
-                  onChange={handleChange}
-                  required
-                  disabled={isLoading}
-                />
+          <h2 className="admin-login-title">
+            {isAdminAuthenticated() ? 'Admin Dashboard' : 'Admin Login'}
+          </h2>
+          
+          {isAdminAuthenticated() && (
+            <div className="admin-login-form">
+              <div className="success-message">
+                Welcome back, {admin?.firstName || 'Admin'}! You are successfully logged in.
               </div>
-
-              <div className="admin-input-group">
-                <label>Password:</label>
-                <input
-                  type="password"
-                  name="password"
-                  placeholder="Enter your password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  required
-                  disabled={isLoading}
-                />
-              </div>
-
-              <div className="admin-input-group">
-                <label>NIC No:</label>
-                <input
-                  type="text"
-                  name="nicNo"
-                  placeholder="Enter your NIC number"
-                  value={formData.nicNo}
-                  onChange={handleChange}
-                  required
-                  disabled={isLoading}
-                />
-              </div>
-
-              <button 
-                type="submit" 
-                className="admin-submit-btn"
-                disabled={isLoading}
-              >
-                {isLoading ? 'Logging In...' : 'Login'}
-              </button>
             </div>
-          </form>
+          )}
+          
+          {!isAdminAuthenticated() && (
+            <form onSubmit={handleSubmit} className="admin-login-form">
+              <div className="admin-input-section">
+                {error && (
+                  <div className="error-message">
+                    {error}
+                  </div>
+                )}
 
-          {/* Admin Action Buttons */}
+                <div className="admin-input-group">
+                  <label>Username:</label>
+                  <input
+                    type="text"
+                    name="username"
+                    placeholder="Enter your username"
+                    value={formData.username}
+                    onChange={handleChange}
+                    required
+                    disabled={isLoading}
+                  />
+                </div>
+
+                <div className="admin-input-group">
+                  <label>Password:</label>
+                  <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    required
+                    disabled={isLoading}
+                  />
+                </div>
+
+                <div className="admin-input-group">
+                  <label>NIC Number:</label>
+                  <input
+                    type="text"
+                    name="nicNumber"
+                    placeholder="Format: 123456789V or 12 digits"
+                    value={formData.nicNumber}
+                    onChange={handleChange}
+                    pattern="^[0-9]{9}[VvXx]$|^[0-9]{12}$"
+                    title="Please enter a valid NIC number (Format: 123456789V or 12 digits)"
+                    required
+                    disabled={isLoading}
+                  />
+                </div>
+
+                <button 
+                  type="submit" 
+                  className="admin-submit-btn"
+                  disabled={isLoading}
+                >
+                  {isLoading ? 'Logging In...' : 'Login'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Admin Action Buttons - Show different states based on login status */}
           <div className="admin-action-buttons">
             <h3 className="admin-actions-title">Quick Actions</h3>
-            <div className="admin-buttons-container">
-              <Link to="/admin/edit-discount" className="admin-action-button">
-                Edit Discount
-              </Link>
-              <Link to="/admin/edit-schedule" className="admin-action-button">
-                Edit Schedule
-              </Link>
-              <Link to="/admin/edit-movies" className="admin-action-button">
-                Edit Movies
-              </Link>
-            </div>
+            {!isAdminAuthenticated() ? (
+              <>
+                <p className="admin-actions-subtitle">Login first to access admin features</p>
+                <div className="admin-buttons-container">
+                  <button 
+                    className="admin-action-button disabled"
+                    disabled
+                    title="Login first to access this feature"
+                  >
+                    Edit Discount
+                  </button>
+                  <button 
+                    className="admin-action-button disabled"
+                    disabled
+                    title="Login first to access this feature"
+                  >
+                    Edit Schedule
+                  </button>
+                  <button 
+                    className="admin-action-button disabled"
+                    disabled
+                    title="Login first to access this feature"
+                  >
+                    Edit Movies
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="admin-actions-subtitle success">Login successful! Access admin features:</p>
+                <div className="admin-buttons-container">
+                  <Link to="/admin/edit-discount" className="admin-action-button active">
+                    Edit Discount
+                  </Link>
+                  <Link to="/admin/edit-schedule" className="admin-action-button active">
+                    Edit Schedule
+                  </Link>
+                  <Link to="/admin/edit-movies" className="admin-action-button active">
+                    Edit Movies
+                  </Link>
+                </div>
+                <div style={{ marginTop: '1rem', textAlign: 'center' }}>
+                  <button 
+                    onClick={handleLogout}
+                    className="admin-submit-btn"
+                    style={{ 
+                      background: 'linear-gradient(135deg, #dc3545, #c82333)',
+                      maxWidth: '200px'
+                    }}
+                  >
+                    Logout
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </main>
+      
+      {/* Debug Component - Remove in production */}
+      <AdminDebug />
     </div>
   );
 };

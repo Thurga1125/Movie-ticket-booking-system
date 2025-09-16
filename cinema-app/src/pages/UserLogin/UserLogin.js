@@ -1,9 +1,13 @@
 // src/pages/UserLogin/UserLogin.js
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import './UserLogin.css';
 
 const UserLogin = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -26,20 +30,13 @@ const UserLogin = () => {
     setError('');
 
     try {
-      // Simulate login authentication
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const result = await login(formData.email, formData.password);
       
-      // Basic validation (you can implement proper authentication here)
-      if (formData.email && formData.password) {
-        console.log('User Login Successful:', formData);
-        // Store user session (you can use proper authentication)
-        localStorage.setItem('userLoggedIn', 'true');
-        localStorage.setItem('userEmail', formData.email);
-        
-        // Redirect to home page
-        window.location.href = '/';
+      if (result.success) {
+        // Always navigate to home page after successful login
+        navigate('/', { replace: true });
       } else {
-        setError('Please fill in all fields.');
+        setError(result.message || 'Login failed. Please try again.');
       }
     } catch (err) {
       setError('Login failed. Please try again.');

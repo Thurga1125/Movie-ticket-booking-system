@@ -107,8 +107,44 @@
 }
 
 .calendar-header {
-  text-align: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 2rem;
+  padding: 0 10px;
+}
+
+.month-nav {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0 10px;
+  color: #333;
+}
+
+.month-nav:hover {
+  color: var(--color-primary);
+}
+
+.month-year-selector {
+  display: flex;
+  gap: 10px;
+}
+
+.month-select,
+.year-select {
+  padding: 5px 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+  background-color: white;
+}
+
+.month-select:hover,
+.year-select:hover {
+  border-color: var(--color-primary);
 }
 
 .month-title {

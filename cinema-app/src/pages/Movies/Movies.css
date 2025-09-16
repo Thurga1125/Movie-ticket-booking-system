@@ -1,0 +1,353 @@
+/* Movies Page Styles - Horizontal Scrolling Design */
+.movies-page {
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  padding-bottom: 2rem;
+}
+
+.movies-header {
+  padding: 1rem 0;
+  background-color: var(--bg-primary);
+  border-bottom: 1px solid var(--border-primary);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.back-link {
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 1.5rem;
+  transition: color 0.3s ease;
+  padding: 0.5rem;
+  border-radius: var(--radius-sm);
+}
+
+.back-link:hover {
+  color: var(--color-primary);
+  background-color: rgba(229, 9, 20, 0.1);
+}
+
+.back-icon {
+  font-size: 1.5rem;
+}
+
+.page-title {
+  font-size: 2.5rem;
+  font-weight: 300;
+  margin: 0;
+  letter-spacing: 1px;
+  color: var(--text-primary);
+}
+
+.movies-scroll-section {
+  padding: 2rem 0;
+}
+
+.loading-container, .error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  text-align: center;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(229, 9, 20, 0.3);
+  border-top: 4px solid var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.error-message {
+  color: var(--color-danger);
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+
+/* Horizontal Scrolling Container */
+.movies-scroll-container {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 1rem 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary) rgba(255, 255, 255, 0.1);
+}
+
+.movies-scroll-container::-webkit-scrollbar {
+  height: 8px;
+}
+
+.movies-scroll-container::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+.movies-scroll-container::-webkit-scrollbar-thumb {
+  background: var(--color-primary);
+  border-radius: 4px;
+}
+
+.movies-scroll-container::-webkit-scrollbar-thumb:hover {
+  background: #c70811;
+}
+
+/* Horizontal Track */
+.movies-scroll-track {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1rem 0;
+  /* Show exactly 3 movies + partial 4th for scroll indication */
+  width: max-content;
+  min-width: 100%;
+}
+
+/* Individual Movie Card */
+.movie-scroll-card {
+  flex-shrink: 0;
+  width: 280px; /* Show exactly 3 cards + partial 4th */
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  position: relative;
+}
+
+.movie-scroll-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 15px 40px rgba(229, 9, 20, 0.4);
+}
+
+.movie-scroll-poster {
+  position: relative;
+  width: 100%;
+  height: 420px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.movie-scroll-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.movie-scroll-card:hover .movie-scroll-img {
+  transform: scale(1.05);
+}
+
+/* Hover Overlay */
+.movie-scroll-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.1) 0%,
+    rgba(0, 0, 0, 0.3) 40%,
+    rgba(0, 0, 0, 0.8) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  display: flex;
+  align-items: flex-end;
+  padding: 1.5rem;
+}
+
+.movie-scroll-card:hover .movie-scroll-overlay {
+  opacity: 1;
+}
+
+.overlay-content {
+  color: white;
+  width: 100%;
+}
+
+.overlay-title {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem 0;
+  line-height: 1.2;
+}
+
+.overlay-genre {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.8);
+  margin: 0 0 0.75rem 0;
+}
+
+.overlay-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.stars {
+  display: flex;
+  gap: 0.1rem;
+}
+
+.star {
+  font-size: 0.9rem;
+  color: #ffd700;
+}
+
+.star.empty {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.rating-value {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
+}
+
+.overlay-hint {
+  font-size: 0.8rem;
+  color: var(--color-primary);
+  margin: 0;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Scroll Hint */
+.scroll-hint {
+  text-align: center;
+  padding: 2rem 0 1rem 0;
+  margin-top: 1rem;
+}
+
+.scroll-hint p {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 1rem;
+  margin: 0;
+  font-style: italic;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Button Styles */
+.btn {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 1rem;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-primary) 0%, #c70811 100%);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #c70811 0%, var(--color-primary) 100%);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Container */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .movie-scroll-card {
+    width: 260px;
+  }
+  
+  .page-title {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .movie-scroll-card {
+    width: 240px;
+  }
+  
+  .movie-scroll-poster {
+    height: 360px;
+  }
+  
+  .page-title {
+    font-size: 1.8rem;
+  }
+  
+  .movies-scroll-track {
+    gap: 1rem;
+  }
+  
+  .overlay-content {
+    padding: 1rem;
+  }
+  
+  .overlay-title {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .movie-scroll-card {
+    width: 200px;
+  }
+  
+  .movie-scroll-poster {
+    height: 300px;
+  }
+  
+  .page-title {
+    font-size: 1.5rem;
+  }
+  
+  .movies-scroll-section {
+    padding: 1rem 0;
+  }
+  
+  .overlay-title {
+    font-size: 1rem;
+  }
+  
+  .overlay-genre {
+    font-size: 0.8rem;
+  }
+}

@@ -1,6 +1,7 @@
 // src/pages/Payment/Payment.js
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { discountAPI } from '../../services/apiService';
 import './Payment.css';
 
 const Payment = () => {
@@ -14,7 +15,6 @@ const Payment = () => {
   const [formData, setFormData] = useState({
     bank: '',
     fullName: '',
-    lastName: '',
     accountNo: '',
     email: '',
     discountCode: '',
@@ -27,10 +27,10 @@ const Payment = () => {
 
   // Banks list for dropdown
   const banks = [
-    'State Bank of India',
-    'HDFC Bank',
-    'ICICI Bank', 
-    'Axis Bank',
+    'Peoples Bank',
+    'BOC',
+    'HNB', 
+    'Commercial Bank',
     'Punjab National Bank',
     'Bank of Baroda',
     'Canara Bank',
@@ -49,61 +49,64 @@ const Payment = () => {
 
     // Check discount code when it changes
     if (name === 'discountCode') {
-      validateDiscountCode(value);
+      // Use debouncing for better UX - validate after a short delay
+      clearTimeout(window.discountTimeout);
+      window.discountTimeout = setTimeout(() => {
+        validateDiscountCode(value);
+      }, 500);
     }
   };
 
   // Validate and calculate discount
-  const validateDiscountCode = (code) => {
+  const validateDiscountCode = async (code) => {
     if (!code.trim()) {
       setDiscountAmount(0);
       setDiscountMessage('');
       return;
     }
-
-    // Expected format: MovieName-DDMM (e.g., Havoc-2010, Sinners-2010)
-    const codePattern = /^([A-Za-z\s]+)-(\d{2})(\d{2})$/;
-    const match = code.match(codePattern);
-
-    if (!match) {
+    
+    try {
+      const response = await discountAPI.applyDiscount(code);
+      const discount = response.data;
+      
+      // Calculate discount amount based on backend discount data
+      const discountAmountValue = discount.calculateDiscountAmount ? 
+        discount.calculateDiscountAmount(totalPrice) : 
+        calculateDiscountAmount(discount, totalPrice);
+      
+      setDiscountAmount(discountAmountValue);
+      setDiscountMessage(
+        `${discount.discountType === 'PERCENTAGE' ? discount.discountValue + '%' : '₹' + discount.discountValue} discount applied! You save ₹${discountAmountValue}`
+      );
+    } catch (error) {
+      console.error('Discount validation error:', error);
       setDiscountAmount(0);
-      setDiscountMessage('Invalid discount code format');
-      return;
+      setDiscountMessage(error.message || 'Invalid discount code');
     }
-
-    const [, movieName, day, month] = match;
-    const discountPercent = parseInt(month, 10); // Last 2 digits represent discount percentage
-
-    // Check if movie name matches (case insensitive)
-    const normalizedMovieName = movieName.toLowerCase().replace(/\s+/g, '');
-    const normalizedCurrentMovie = movie.title.toLowerCase().replace(/\s+/g, '').replace(/[^a-z]/g, '');
-
-    // Check if it's a valid movie name match
-    const isValidMovie = normalizedCurrentMovie.includes(normalizedMovieName) || 
-                        normalizedMovieName.includes(normalizedCurrentMovie.split(':')[0]);
-
-    // Get current date
-    const today = new Date();
-    const currentDay = String(today.getDate()).padStart(2, '0');
-    const currentMonth = String(today.getMonth() + 1).padStart(2, '0');
-
-    // Check if the date matches today's date
-    const isValidDate = day === currentDay && month.length === 2;
-
-    if (isValidMovie && isValidDate && discountPercent > 0 && discountPercent <= 50) {
-      const discount = Math.round((totalPrice * discountPercent) / 100);
-      setDiscountAmount(discount);
-      setDiscountMessage(`${discountPercent}% discount applied! You save ₹${discount}`);
-    } else if (!isValidMovie) {
-      setDiscountAmount(0);
-      setDiscountMessage('Invalid movie name in discount code');
-    } else if (!isValidDate) {
-      setDiscountAmount(0);
-      setDiscountMessage('Discount code not valid for today');
+  };
+  
+  // Helper function to calculate discount amount
+  const calculateDiscountAmount = (discount, totalAmount) => {
+    if (!discount.isActive) return 0;
+    
+    // Check minimum purchase amount
+    if (discount.minAmount && totalAmount < discount.minAmount) {
+      return 0;
+    }
+    
+    let discountAmount;
+    if (discount.discountType === 'PERCENTAGE') {
+      discountAmount = (totalAmount * discount.discountValue) / 100;
+      // Apply maximum discount limit if specified
+      if (discount.maxDiscount && discountAmount > discount.maxDiscount) {
+        discountAmount = discount.maxDiscount;
+      }
     } else {
-      setDiscountAmount(0);
-      setDiscountMessage('Invalid discount code');
+      discountAmount = discount.discountValue;
     }
+    
+    // Ensure discount doesn't exceed total amount
+    return Math.min(Math.round(discountAmount), totalAmount);
   };
 
   // Calculate final amount
@@ -114,7 +117,7 @@ const Payment = () => {
     e.preventDefault();
     
     // Basic validation
-    if (!formData.bank || !formData.fullName || !formData.lastName || 
+    if (!formData.bank || !formData.fullName || 
         !formData.accountNo || !formData.email || !formData.contactNo) {
       alert('Please fill in all required fields');
       return;
@@ -210,26 +213,13 @@ const Payment = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="fullName">Full Name:</label>
+                <label htmlFor="fullName">Name:</label>
                 <input
                   type="text"
                   id="fullName"
                   name="fullName"
                   placeholder="Full Name"
                   value={formData.fullName}
-                  onChange={handleInputChange}
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="lastName">Last Name:</label>
-                <input
-                  type="text"
-                  id="lastName"
-                  name="lastName"
-                  placeholder="Last Name"
-                  value={formData.lastName}
                   onChange={handleInputChange}
                   required
                 />
@@ -267,7 +257,7 @@ const Payment = () => {
                   type="text"
                   id="discountCode"
                   name="discountCode"
-                  placeholder="DiscountCode"discountCode
+                  placeholder="DiscountCode"
                   value={formData.discountCode}
                   onChange={handleInputChange}
                 />
